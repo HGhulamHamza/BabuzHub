@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import { motion } from "framer-motion";
 // import TrendingProducts from "../components/TrendingProducts";
 
 function Product() {
@@ -13,9 +13,9 @@ function Product() {
     const fetchProducts = async () => {
       try {
         const res = await axios.get(`${API_BASE}/api/products`);
-      // Ensure we always store an array
-      const data = Array.isArray(res.data) ? res.data : [];
-      setProducts(data);
+        // Ensure we always store an array
+        const data = Array.isArray(res.data) ? res.data : [];
+        setProducts(data);
         // setProducts(res.data); // removed duplicate, using safe array handling above
       } catch (err) {
         console.error("Failed to fetch products:", err);
@@ -49,7 +49,7 @@ function Product() {
             <p className="loader-text">Loading products...</p>
           </div>
         ) : (
-          <div className="product-grid">
+          <motion.div className="product-grid" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.6 } }}>
             {products.map((p) => (
               <div key={p._id} className="product-card">
                 <img src={p.img} alt={p.title} className="product-img" />
