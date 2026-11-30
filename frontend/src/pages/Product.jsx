@@ -13,7 +13,10 @@ function Product() {
     const fetchProducts = async () => {
       try {
         const res = await axios.get(`${API_BASE}/api/products`);
-        setProducts(res.data);
+      // Ensure we always store an array
+      const data = Array.isArray(res.data) ? res.data : [];
+      setProducts(data);
+        // setProducts(res.data); // removed duplicate, using safe array handling above
       } catch (err) {
         console.error("Failed to fetch products:", err);
 
