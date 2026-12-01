@@ -1,9 +1,9 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
     <>
-      {/* ===== Footer: floating wave top with centered logo ===== */}
       <footer className="site-footer">
         <div className="footer-waves" aria-hidden>
           <svg
@@ -27,10 +27,10 @@ const Footer = () => {
           <div className="footer-left">
             <h3>Quick links</h3>
             <ul className="quick-links">
-              <li><a href="/">Home</a></li>
-              <li><a href="#whyus">Why Us</a></li>
-              {/* <li><a href="/signin">Sign In</a></li> */}
-              <li><a href="/cart">Cart</a></li>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/why-us">Why Us</Link></li>
+              <li><Link to="/product">Products</Link></li>
+              <li><Link to="/cart">Cart</Link></li>
             </ul>
           </div>
 
@@ -53,9 +53,8 @@ const Footer = () => {
         </div>
       </footer>
 
-      {/* ===== Footer Styles ===== */}
       <style>{`
-        :root{
+        :root {
           --accent: #07B5B8;
           --accent-2: #06a4a6;
           --max-width: 1200px;
@@ -66,16 +65,18 @@ const Footer = () => {
           background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
           color: #fff;
           overflow: visible;
-          margin-top: 80px;
+          margin-top: 90px;
+          padding-top: 10px;
         }
 
         .footer-waves {
           position: absolute;
-          top: -120px;
+          top: -118px;
           left: 0;
           right: 0;
           height: 140px;
           pointer-events: none;
+          overflow: hidden;
         }
 
         .wave {
@@ -85,18 +86,18 @@ const Footer = () => {
         }
 
         .wave-1 path {
-          fill: rgba(255,255,255,0.08);
+          fill: rgba(7, 181, 184, 0.16);
         }
 
         .wave-2 {
           position: absolute;
-          top: -22px;
+          top: 8px;
           left: 0;
           right: 0;
         }
 
         .wave-2 path {
-          fill: rgba(255,255,255,0.14);
+          fill: rgba(7, 181, 184, 0.28);
         }
 
         .footer-main {
@@ -105,7 +106,7 @@ const Footer = () => {
           justify-content: space-between;
           gap: 20px;
           max-width: var(--max-width);
-          margin: 40px auto 8px;
+          margin: 34px auto 12px;
           padding: 0 6%;
         }
 
@@ -114,7 +115,7 @@ const Footer = () => {
         }
 
         .footer-left h3 {
-          margin-bottom: 12px;
+          margin: 0 0 12px;
           font-size: 20px;
         }
 
@@ -131,25 +132,33 @@ const Footer = () => {
           color: #fff;
           text-decoration: none;
           font-size: 15px;
+          transition: padding-left 0.2s ease, opacity 0.2s ease;
         }
 
         .quick-links a:hover {
           text-decoration: underline;
+          padding-left: 4px;
         }
 
         .footer-center {
-          flex: 0 0 260px;
+          flex: 0 0 220px;
           display: flex;
           justify-content: center;
         }
 
         .footer-logo {
-          max-width: 180px;
+          max-width: 105px;
           width: 100%;
-          filter: drop-shadow(0 8px 22px rgba(0,0,0,0.16));
-          border-radius: 6px;
-          background: rgba(255,255,255,0.03);
-          padding: 6px;
+          height: auto;
+          background: transparent;
+          filter: brightness(0) invert(1) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.16));
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+          opacity: 0.95;
+        }
+
+        .footer-logo:hover {
+          transform: translateY(-4px) scale(1.05);
+          opacity: 1;
         }
 
         .footer-right {
@@ -158,17 +167,16 @@ const Footer = () => {
 
         .footer-bottom {
           text-align: center;
-          padding: 18px 6% 36px;
-          border-top: 1px solid rgba(255,255,255,0.08);
+          padding: 18px 6% 32px;
+          border-top: 1px solid rgba(255, 255, 255, 0.15);
           font-size: 14px;
         }
 
-        /* ===== Responsive ===== */
         @media (max-width: 1000px) {
           .footer-main {
             flex-direction: column;
             text-align: center;
-            gap: 14px;
+            gap: 18px;
           }
 
           .footer-right {

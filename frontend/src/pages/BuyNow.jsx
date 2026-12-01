@@ -1,20 +1,31 @@
 import React, { useState, useEffect } from "react";
-import { FiShoppingBag, FiCreditCard, FiMapPin, FiHome } from "react-icons/fi";
-import { useNavigate, useLocation } from "react-router-dom";
+import {
+  FiShoppingBag,
+  FiCreditCard,
+  FiMapPin,
+  FiHome,
+  FiArrowLeft,
+  FiArrowRight,
+  FiCopy,
+  FiCheck,
+  FiShield,
+} from "react-icons/fi";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+
+const API_BASE =
+  import.meta.env.VITE_BACKEND_URL || "https://babuz-hub.vercel.app";
 
 const BuyNow = ({ cartItems, user }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // 🟢 GET PRODUCT FROM BUY NOW BUTTON
   const buyNowItems = location.state?.items || null;
-
-  // 🟢 DECIDE WHICH ITEMS TO USE
   const itemsToCheckout =
     buyNowItems && buyNowItems.length > 0 ? buyNowItems : cartItems;
 
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [copiedIban, setCopiedIban] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -26,7 +37,10 @@ const BuyNow = ({ cartItems, user }) => {
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [errors, setErrors] = useState({});
 
-  // ✅ TOTAL CALCULATION
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   useEffect(() => {
     if (!itemsToCheckout) return;
     const totalPrice = itemsToCheckout.reduce((sum, item) => {
@@ -49,8 +63,11 @@ const BuyNow = ({ cartItems, user }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const API_BASE =
-    import.meta.env.VITE_BACKEND_URL || "https://babuz-hub.vercel.app";
+  const handleCopyIban = () => {
+    navigator.clipboard?.writeText("PK18MEZN0001750106482578");
+    setCopiedIban(true);
+    setTimeout(() => setCopiedIban(false), 1800);
+  };
 
   const handlePlaceOrder = async () => {
     if (!validateForm()) return;
@@ -69,7 +86,6 @@ const BuyNow = ({ cartItems, user }) => {
       });
 
       if (response.ok) {
-        alert("✅ Order placed successfully!");
         navigate("/order-success", {
           state: { userDetails: formData, items: itemsToCheckout, total },
         });
@@ -84,7 +100,6 @@ const BuyNow = ({ cartItems, user }) => {
     }
   };
 
-  // ✅ EMPTY STATE FIXED
   if (!itemsToCheckout || itemsToCheckout.length === 0) {
     return (
       <div className="empty-state-wrapper">
@@ -92,7 +107,7 @@ const BuyNow = ({ cartItems, user }) => {
           <FiShoppingBag className="empty-icon" />
           <h2>No items selected</h2>
           <p>Please select a product before checkout.</p>
-          <button onClick={() => navigate("/product")}>
+          <button type="button" onClick={() => navigate("/product")}>
             Continue Shopping
           </button>
         </div>
@@ -104,32 +119,69 @@ const BuyNow = ({ cartItems, user }) => {
 
   return (
     <div className="checkout-container">
+      <div className="checkout-top">
+        <Link to="/cart" className="checkout-back">
+          <FiArrowLeft /> Back to Cart
+        </Link>
+
+        <div className="checkout-steps" aria-label="Checkout progress">
+          <span className="step done">
+            <FiCheck /> Cart
+          </span>
+          <span className="step-line done" />
+          <span className="step active">2. Checkout</span>
+          <span className="step-line" />
+          <span className="step">3. Complete</span>
+        </div>
+      </div>
+
       <h2 className="checkout-title">
-        <FiShoppingBag size={28} /> Checkout
+        <FiShoppingBag size={26} /> Secure Checkout
       </h2>
 
       <div className="checkout-content">
         <div className="checkout-left">
-          <div className="checkout-section">
-            <h3><FiMapPin /> Customer Details</h3>
+          <div className="checkout-section card-anim">
+            <h3>
+              <FiMapPin /> Customer Details
+            </h3>
 
-            {["name", "email", "phone"].map((field) => (
-              <div className="form-group" key={field}>
-                <label>{field.toUpperCase()}</label>
-                <input
-                  type="text"
-                  value={formData[field]}
-                  onChange={(e) =>
-                    setFormData({ ...formData, [field]: e.target.value })
-                  }
-                />
-                {errors[field] && <p className="error">{errors[field]}</p>}
-              </div>
-            ))}
+            <div className="form-grid">
+              {[
+                { key: "name", label: "Full Name", placeholder: "Ayesha Khan" },
+                {
+                  key: "email",
+                  label: "Email Address",
+                  placeholder: "you@example.com",
+                },
+                {
+                  key: "phone",
+                  label: "Phone Number",
+                  placeholder: "03XX-XXXXXXX",
+                },
+              ].map((field) => (
+                <div className="form-group" key={field.key}>
+                  <label>{field.label}</label>
+                  <input
+                    type="text"
+                    placeholder={field.placeholder}
+                    value={formData[field.key]}
+                    onChange={(e) =>
+                      setFormData({ ...formData, [field.key]: e.target.value })
+                    }
+                  />
+                  {errors[field.key] && (
+                    <p className="error">{errors[field.key]}</p>
+                  )}
+                </div>
+              ))}
+            </div>
 
             <div className="form-group">
-              <label>Address</label>
+              <label>Delivery Address</label>
               <textarea
+                rows={3}
+                placeholder="House #, Street, Area, City"
                 value={formData.address}
                 onChange={(e) =>
                   setFormData({ ...formData, address: e.target.value })
@@ -139,220 +191,529 @@ const BuyNow = ({ cartItems, user }) => {
             </div>
           </div>
 
-          <div className="checkout-section">
-            <h3><FiHome /> Store Address</h3>
+          <div
+            className="checkout-section card-anim"
+            style={{ animationDelay: "90ms" }}
+          >
+            <h3>
+              <FiHome /> Store Address
+            </h3>
             <p className="fixed-address">
-             216 Nissa Street Malir Halt Karachi
+              216 Nissa Street Malir Halt Karachi
             </p>
           </div>
 
-          <div className="checkout-section">
-            <h3><FiCreditCard /> Payment Method</h3>
+          <div
+            className="checkout-section card-anim"
+            style={{ animationDelay: "160ms" }}
+          >
+            <h3>
+              <FiCreditCard /> Payment Method
+            </h3>
 
-            <label>
-              <input
-                type="radio"
-                checked={paymentMethod === "cod"}
-                onChange={() => setPaymentMethod("cod")}
-              />
-              Cash on Delivery
-            </label>
+            <div className="payment-options">
+              <label
+                className={`payment-card ${
+                  paymentMethod === "cod" ? "active" : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
+                />
+                <div>
+                  <strong>Cash on Delivery</strong>
+                  <span>Pay safely when your order arrives</span>
+                </div>
+              </label>
 
-            <label>
-              <input
-                type="radio"
-                checked={paymentMethod === "bank"}
-                onChange={() => setPaymentMethod("bank")}
-              />
-              Bank Transfer
-            </label>
+              <label
+                className={`payment-card ${
+                  paymentMethod === "bank" ? "active" : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  checked={paymentMethod === "bank"}
+                  onChange={() => setPaymentMethod("bank")}
+                />
+                <div>
+                  <strong>Bank Transfer</strong>
+                  <span>Direct transfer to BabyzHub Meezan account</span>
+                </div>
+              </label>
+            </div>
 
             {paymentMethod === "bank" && (
               <div className="bank-details">
-                <p><strong>Account:</strong> MUHAMMAD MOIZ KHAN</p>
-                <p><strong>Bank:</strong> Meezan Bank</p>
-                <p><strong>IBAN:</strong> PK18MEZN0001750106482578</p>
+                <p>
+                  <strong>Account:</strong> MUHAMMAD MOIZ KHAN
+                </p>
+                <p>
+                  <strong>Bank:</strong> Meezan Bank
+                </p>
+                <div className="iban-row">
+                  <p>
+                    <strong>IBAN:</strong> PK18MEZN0001750106482578
+                  </p>
+                  <button
+                    type="button"
+                    className="copy-iban-btn"
+                    onClick={handleCopyIban}
+                  >
+                    {copiedIban ? <FiCheck /> : <FiCopy />}
+                    {copiedIban ? "Copied" : "Copy"}
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className="checkout-right">
+        <aside className="checkout-right">
           <h3>Order Summary</h3>
 
-          {itemsToCheckout.map((item) => (
-            <div key={item.id} className="order-item">
-              <img src={item.img} alt={item.title} />
-              <div>
-              <p>
-  {item.title}
-  {item.selectedSize && (
-    <span className="variant-text"> - {item.selectedSize}</span>
-  )}
-
-  
-</p>
-
-                <p>Qty: {item.quantity}</p>
-                <p>
+          <div className="summary-items">
+            {itemsToCheckout.map((item, idx) => (
+              <div key={`${item.id}-${idx}`} className="order-item">
+                <img src={item.img} alt={item.title} />
+                <div className="order-item-meta">
+                  <p className="order-item-title">
+                    {item.title}
+                    {item.selectedSize && (
+                      <span className="variant-text">
+                        {" "}
+                        - {item.selectedSize}
+                      </span>
+                    )}
+                  </p>
+                  <p className="order-item-qty">Qty: {item.quantity}</p>
+                </div>
+                <p className="order-item-price">
                   Rs{" "}
-                  {(item.selectedOption?.price || item.price) *
-                    item.quantity}
+                  {(item.selectedOption?.price || item.price) * item.quantity}
                 </p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
 
-          <h3>Total: Rs {total}</h3>
+          <div className="order-total">
+            <span>Total</span>
+            <span className="total-val">Rs {total}</span>
+          </div>
 
           <button
+            type="button"
             className="place-order-btn"
             onClick={handlePlaceOrder}
             disabled={loading}
           >
-            {loading ? "Placing Order..." : "Place Order"}
+            {loading ? (
+              "Placing Order..."
+            ) : (
+              <>
+                Place Order <FiArrowRight className="btn-arrow" />
+              </>
+            )}
           </button>
-        </div>
+
+          <p className="checkout-guarantee">
+            <FiShield /> Safe & Encrypted Order Confirmation
+          </p>
+        </aside>
       </div>
 
-    <style>{`
+      <style>{`
         .checkout-container {
-          padding: 60px 90px;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 36px 6% 70px;
           font-family: "Poppins", sans-serif;
           background: #fff;
           color: #333;
+        }
+
+        .checkout-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 16px;
+          flex-wrap: wrap;
+          margin-bottom: 24px;
+          animation: bhFadeIn 0.4s ease both;
+        }
+
+        .checkout-back {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: #008f8b;
+          font-size: 14px;
+          font-weight: 600;
+          text-decoration: none;
+          padding: 7px 14px;
+          border-radius: 999px;
+          background: rgba(0, 169, 165, 0.08);
+          transition: background 0.25s ease, transform 0.25s ease;
+        }
+
+        .checkout-back:hover {
+          background: rgba(0, 169, 165, 0.16);
+          transform: translateX(-3px);
+        }
+
+        .checkout-steps {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        .step {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 5px 12px;
+          border-radius: 999px;
+          background: #f2f6f6;
+          color: #777;
+        }
+
+        .step.done {
+          background: rgba(0, 169, 165, 0.12);
+          color: #008f8b;
+        }
+
+        .step.active {
+          background: linear-gradient(135deg, #00a9a5, #07B5B8);
+          color: #fff;
+          box-shadow: 0 6px 16px rgba(0, 169, 165, 0.28);
+        }
+
+        .step-line {
+          width: 24px;
+          height: 2px;
+          background: #dceaea;
+        }
+
+        .step-line.done {
+          background: #00a9a5;
         }
 
         .checkout-title {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-size: 26px;
+          font-size: 28px;
+          color: #222;
+          margin: 0 0 26px;
+          font-weight: 700;
+          animation: bhFadeUp 0.5s ease both;
+        }
+
+        .checkout-title svg {
           color: #00a9a5;
-          margin-bottom: 30px;
-          font-weight: 600;
         }
 
         .checkout-content {
           display: flex;
-          gap: 50px;
+          gap: 36px;
           align-items: flex-start;
         }
 
         .checkout-left {
-          flex: 2;
+          flex: 1.65;
           display: flex;
           flex-direction: column;
-          gap: 30px;
+          gap: 22px;
+        }
+
+        .checkout-section {
+          background: #fff;
+          border: 1px solid rgba(0, 169, 165, 0.14);
+          border-radius: 18px;
+          padding: 24px;
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.04);
+          transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .checkout-section:hover {
+          border-color: rgba(0, 169, 165, 0.28);
+          box-shadow: 0 14px 32px rgba(0, 169, 165, 0.09);
+        }
+
+        .card-anim {
+          animation: bhFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .checkout-section h3 {
-          font-size: 18px;
-          color: #00a9a5;
+          font-size: 17px;
+          color: #008f8b;
           display: flex;
           align-items: center;
           gap: 8px;
-          margin-bottom: 10px;
+          margin: 0 0 16px;
         }
 
         .fixed-address {
-          background: #f1f9f9;
+          background: #f8fafa;
           border: 1px solid #d6efef;
-          padding: 10px 14px;
-          border-radius: 8px;
-          font-size: 15px;
+          padding: 12px 16px;
+          border-radius: 12px;
+          font-size: 14.5px;
+          margin: 0;
+        }
+
+        .form-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+
+        .form-grid .form-group:first-child {
+          grid-column: 1 / -1;
         }
 
         .form-group {
           display: flex;
           flex-direction: column;
-          margin-bottom: 10px;
+          margin-bottom: 12px;
+        }
+
+        .form-group label {
+          font-size: 13px;
+          font-weight: 600;
+          color: #444;
+          margin-bottom: 6px;
         }
 
         .form-group input,
         .form-group textarea {
-          padding: 10px 12px;
-          border: 1px solid #ccc;
-          border-radius: 8px;
-          font-size: 15px;
+          padding: 11px 14px;
+          border: 1.5px solid #dceaea;
+          border-radius: 10px;
+          font-size: 14.5px;
+          font-family: inherit;
           outline: none;
           resize: none;
+          background: #fbfdfd;
+          transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
         }
 
         .form-group input:focus,
         .form-group textarea:focus {
           border-color: #00a9a5;
-          box-shadow: 0 0 5px rgba(0,169,165,0.3);
+          background: #fff;
+          box-shadow: 0 0 0 3px rgba(0, 169, 165, 0.14);
         }
 
         .error {
-          color: red;
-          font-size: 13px;
-          margin-top: 3px;
+          color: #e63946;
+          font-size: 12.5px;
+          margin: 4px 0 0;
         }
 
         .payment-options {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+
+        .payment-card {
           display: flex;
-          flex-direction: column;
+          align-items: flex-start;
           gap: 10px;
+          padding: 14px;
+          border: 1.5px solid #dceaea;
+          border-radius: 14px;
+          cursor: pointer;
+          background: #fbfdfd;
+          transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .payment-card:hover {
+          border-color: #00a9a5;
+          transform: translateY(-2px);
+        }
+
+        .payment-card.active {
+          border-color: #00a9a5;
+          background: rgba(0, 169, 165, 0.07);
+          box-shadow: 0 8px 18px rgba(0, 169, 165, 0.12);
+        }
+
+        .payment-card input {
+          margin-top: 4px;
+          accent-color: #00a9a5;
+        }
+
+        .payment-card strong {
+          display: block;
+          font-size: 14px;
+          color: #222;
+        }
+
+        .payment-card span {
+          font-size: 12px;
+          color: #666;
         }
 
         .bank-details {
-          margin-top: 10px;
-          padding: 12px;
-          background: #f8f8f8;
-          border-radius: 8px;
-          font-size: 14px;
+          margin-top: 14px;
+          padding: 14px 16px;
+          background: #f8fafa;
+          border: 1px solid #d6efef;
+          border-radius: 12px;
+          font-size: 13.5px;
           color: #444;
+          animation: bhSlideDown 0.28s ease both;
+        }
+
+        .bank-details p {
+          margin: 4px 0;
+        }
+
+        .iban-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .copy-iban-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 5px 12px;
+          border-radius: 8px;
+          border: none;
+          background: #00a9a5;
+          color: #fff;
+          font-size: 12px;
+          font-weight: 600;
+          font-family: inherit;
+          cursor: pointer;
+          transition: background 0.2s ease;
+        }
+
+        .copy-iban-btn:hover {
+          background: #008f8b;
         }
 
         .checkout-right {
           flex: 1;
-          background: #f9f9f9;
-          padding: 25px;
-          border-radius: 15px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+          position: sticky;
+          top: 108px;
+          background: #f8fafa;
+          border: 1px solid rgba(0, 169, 165, 0.16);
+          padding: 26px;
+          border-radius: 20px;
+          box-shadow: 0 14px 36px rgba(0, 169, 165, 0.08);
+          animation: bhFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+        }
+
+        .checkout-right h3 {
+          margin: 0 0 16px;
+          font-size: 19px;
+          color: #222;
+        }
+
+        .summary-items {
+          max-height: 320px;
+          overflow-y: auto;
         }
 
         .order-item {
           display: flex;
           align-items: center;
-          gap: 15px;
-          border-bottom: 1px solid #eee;
-          padding: 10px 0;
+          gap: 12px;
+          border-bottom: 1px solid #e6efef;
+          padding: 12px 0;
         }
 
         .order-item img {
-          width: 70px;
+          width: 62px;
+          height: 62px;
+          object-fit: cover;
           border-radius: 10px;
+          flex-shrink: 0;
+        }
+
+        .order-item-meta {
+          flex: 1;
+        }
+
+        .order-item-title {
+          font-size: 14px;
+          font-weight: 600;
+          color: #222;
+          margin: 0 0 3px;
+        }
+
+        .order-item-qty {
+          font-size: 12.5px;
+          color: #666;
+          margin: 0;
+        }
+
+        .order-item-price {
+          font-weight: 700;
+          color: #008f8b;
+          font-size: 14px;
+          margin: 0;
         }
 
         .order-total {
           display: flex;
           justify-content: space-between;
+          align-items: center;
           font-size: 18px;
           font-weight: 600;
-          margin-top: 15px;
-          border-top: 1px solid #ddd;
-          padding-top: 10px;
+          margin-top: 16px;
+          border-top: 1.5px solid #d6efef;
+          padding-top: 14px;
+        }
+
+        .total-val {
+          color: #00a9a5;
+          font-size: 22px;
+          font-weight: 700;
         }
 
         .place-order-btn {
           width: 100%;
-          background: #00a9a5;
-          color: white;
+          background: linear-gradient(135deg, #00a9a5, #07B5B8);
+          color: #fff;
           border: none;
-          padding: 14px;
-          font-size: 16px;
+          padding: 14px 20px;
+          font-size: 15.5px;
           font-weight: 600;
-          border-radius: 10px;
+          font-family: inherit;
+          border-radius: 12px;
           cursor: pointer;
-          margin-top: 20px;
-          transition: 0.3s;
+          margin-top: 18px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-shadow: 0 10px 24px rgba(0, 169, 165, 0.3);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .place-order-btn:hover {
-          background: #008f8b;
+        .place-order-btn:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 14px 30px rgba(0, 169, 165, 0.42);
+        }
+
+        .place-order-btn .btn-arrow {
+          transition: transform 0.25s ease;
+        }
+
+        .place-order-btn:hover:not(:disabled) .btn-arrow {
+          transform: translateX(4px);
         }
 
         .place-order-btn:disabled {
@@ -360,33 +721,40 @@ const BuyNow = ({ cartItems, user }) => {
           cursor: not-allowed;
         }
 
-        .checkout-empty {
-          text-align: center;
-          padding: 100px 20px;
+        .checkout-guarantee {
+          margin: 14px 0 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          font-size: 12.5px;
+          color: #666;
         }
 
-        .checkout-empty button {
-          margin-top: 20px;
-          padding: 12px 25px;
-          background: #00a9a5;
-          color: white;
-          border: none;
-          border-radius: 8px;
-          cursor: pointer;
+        .checkout-guarantee svg {
+          color: #00a9a5;
         }
-          .variant-text {
-  font-size: 13px;
-  color: #666;
-  font-weight: 500;
-}
 
+        .variant-text {
+          font-size: 12.5px;
+          color: #666;
+          font-weight: 500;
+        }
 
         @media (max-width: 900px) {
           .checkout-content {
             flex-direction: column;
           }
+          .checkout-right {
+            position: static;
+            width: 100%;
+          }
+          .form-grid,
+          .payment-options {
+            grid-template-columns: 1fr;
+          }
           .checkout-container {
-            padding: 40px 25px;
+            padding: 24px 18px 50px;
           }
         }
       `}</style>
@@ -395,24 +763,26 @@ const BuyNow = ({ cartItems, user }) => {
 };
 
 const emptyStateStyles = `
-            .empty-state-wrapper {
+.empty-state-wrapper {
   min-height: 70vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f9f9f9;
+  background: #f8fafa;
   padding: 20px;
+  font-family: "Poppins", sans-serif;
 }
 
 .empty-state-box {
   background: #fff;
   padding: 40px 35px;
-  border-radius: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 169, 165, 0.14);
   text-align: center;
   max-width: 420px;
   width: 100%;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-  animation: fadeUp 0.4s ease;
+  box-shadow: 0 14px 34px rgba(0, 169, 165, 0.1);
+  animation: bhFadeUp 0.45s ease;
 }
 
 .empty-icon {
@@ -434,54 +804,23 @@ const emptyStateStyles = `
 }
 
 .empty-state-box button {
-  background: linear-gradient(135deg, #00a9a5, #00c9c4);
+  background: linear-gradient(135deg, #00a9a5, #07B5B8);
   color: #fff;
   border: none;
   padding: 14px 36px;
   border-radius: 30px;
   font-size: 15px;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 8px 18px rgba(0,169,165,0.35);
+  box-shadow: 0 8px 18px rgba(0, 169, 165, 0.35);
 }
 
 .empty-state-box button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(0,169,165,0.45);
+  box-shadow: 0 12px 26px rgba(0, 169, 165, 0.45);
 }
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 📱 Mobile */
-@media (max-width: 600px) {
-  .empty-state-box {
-    padding: 30px 22px;
-  }
-
-  .empty-icon {
-    font-size: 44px;
-  }
-
-  .empty-state-box h2 {
-    font-size: 20px;
-  }
-
-  .empty-state-box button {
-    width: 100%;
-    padding: 14px;
-  }
-}
-
 `;
 
 export default BuyNow;

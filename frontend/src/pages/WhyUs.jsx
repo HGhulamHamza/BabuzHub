@@ -708,18 +708,18 @@ const WhyUs = () => {
         }
 
         .footer-logo {
-          max-width: 175px;
+          max-width: 105px;
           width: 100%;
           height: auto;
-          filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.16));
-          border-radius: 10px;
-          background: rgba(255, 255, 255, 0.92);
-          padding: 8px 12px;
-          transition: transform 0.3s ease;
+          background: transparent;
+          filter: brightness(0) invert(1) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.16));
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+          opacity: 0.95;
         }
 
         .footer-logo:hover {
-          transform: translateY(-3px);
+          transform: translateY(-4px) scale(1.05);
+          opacity: 1;
         }
 
         .footer-bottom {

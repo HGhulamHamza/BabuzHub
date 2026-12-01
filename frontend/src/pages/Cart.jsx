@@ -231,11 +231,12 @@ const removeAll = () => {
           margin: 40px auto;
           padding: 20px;
           font-family: "Poppins", sans-serif;
+          animation: bhFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .cart-title {
           font-size: 28px;
-          font-weight: 600;
+          font-weight: 700;
           margin-bottom: 25px;
           color: #222;
         }
@@ -243,7 +244,8 @@ const removeAll = () => {
         .cart-table-wrapper {
           background: #fff;
           border-radius: 18px;
-          box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+          border: 1px solid rgba(0, 169, 165, 0.14);
+          box-shadow: 0 12px 30px rgba(0, 169, 165, 0.08);
           overflow: hidden;
         }
 

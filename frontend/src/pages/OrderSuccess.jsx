@@ -73,16 +73,20 @@ const OrderSuccess = () => {
         }
         .success-box {
           background: white;
-          padding: 40px 60px;
-          border-radius: 15px;
-          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+          padding: 40px 56px;
+          border-radius: 20px;
+          border: 1px solid rgba(0, 169, 165, 0.14);
+          box-shadow: 0 16px 40px rgba(0, 169, 165, 0.12);
           text-align: center;
-          max-width: 500px;
+          max-width: 520px;
+          width: 92%;
+          animation: bhFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .success-icon {
           color: #00a9a5;
           font-size: 70px;
           margin-bottom: 10px;
+          animation: bhFloat 2.8s ease-in-out infinite;
         }
         .order-info {
           margin-top: 20px;
