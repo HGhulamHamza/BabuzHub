@@ -49,24 +49,24 @@ const BuyNow = ({ cartItems, user }) => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const API_BASE =
+    import.meta.env.VITE_BACKEND_URL || "https://babuz-hub.vercel.app";
+
   const handlePlaceOrder = async () => {
     if (!validateForm()) return;
 
     setLoading(true);
     try {
-      const response = await fetch(
-        "https://babuz-hub.vercel.app/api/send-order",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userDetails: formData,
-            cartItems: itemsToCheckout, // ✅ FIXED
-            total,
-            user,
-          }),
-        }
-      );
+      const response = await fetch(`${API_BASE}/api/send-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userDetails: formData,
+          cartItems: itemsToCheckout,
+          total,
+          user,
+        }),
+      });
 
       if (response.ok) {
         alert("✅ Order placed successfully!");

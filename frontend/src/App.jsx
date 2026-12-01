@@ -47,7 +47,7 @@ useEffect(() => {
 
   return (
     <Router>
-      <Navbar user={user} setUser={setUser} />
+      <Navbar user={user} setUser={setUser} cartItems={cartItems} />
       <Routes>
         <Route
           path="/"

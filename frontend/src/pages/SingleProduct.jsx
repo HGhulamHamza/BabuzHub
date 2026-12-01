@@ -30,7 +30,8 @@ function SingleProduct({ cartItems, setCartItems }) {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const API_BASE = import.meta.env.VITE_BACKEND_URL;
+  const API_BASE =
+    import.meta.env.VITE_BACKEND_URL || "https://babuz-hub.vercel.app";
   const DISCOUNT_PERCENT = 40;
 
   useEffect(() => {
@@ -163,11 +164,31 @@ if (data.sizes?.length) {
   };
 
   // ================= UI =================
+  const galleryImages = [product.img, ...(product.images || [])].filter(
+    (img, idx, arr) => img && arr.indexOf(img) === idx
+  );
+
   return (
     <>
       <div className="single-container">
         <div className="single-image">
-          <img src={mainImage} alt={product.title} />
+          <div className="main-img-frame">
+            <img key={mainImage} src={mainImage} alt={product.title} />
+          </div>
+          {galleryImages.length > 1 && (
+            <div className="thumb-row">
+              {galleryImages.map((imgUrl) => (
+                <button
+                  key={imgUrl}
+                  type="button"
+                  className={`thumb-btn ${mainImage === imgUrl ? "active" : ""}`}
+                  onClick={() => setMainImage(imgUrl)}
+                >
+                  <img src={imgUrl} alt={product.title} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="single-details">
@@ -285,14 +306,60 @@ if (data.sizes?.length) {
       .single-container {
         display: flex;
         justify-content: center;
-        gap: 70px;
-        padding: 70px 90px;
+        align-items: flex-start;
+        gap: 64px;
+        padding: 64px 80px;
+        max-width: 1240px;
+        margin: 0 auto;
         font-family: 'Poppins', sans-serif;
+        animation: bhFadeUp 0.55s ease both;
       }
-      .single-image img {
-        width: 450px;
-        border-radius: 16px;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      .single-image {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .main-img-frame {
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.09);
+        background: #f8fafa;
+      }
+      .main-img-frame img {
+        width: 440px;
+        display: block;
+        object-fit: cover;
+        animation: bhFadeIn 0.35s ease;
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .main-img-frame:hover img {
+        transform: scale(1.05);
+      }
+      .thumb-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .thumb-btn {
+        border: 2px solid transparent;
+        border-radius: 10px;
+        padding: 2px;
+        background: #fff;
+        cursor: pointer;
+        overflow: hidden;
+        transition: border-color 0.25s ease, transform 0.25s ease;
+      }
+      .thumb-btn.active,
+      .thumb-btn:hover {
+        border-color: #00a9a5;
+        transform: translateY(-2px);
+      }
+      .thumb-btn img {
+        width: 68px;
+        height: 68px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
       }
       .rating-row {
         display: flex;
@@ -466,11 +533,16 @@ if (data.sizes?.length) {
     text-align: center;
   }
 
-  .single-image img {
+  .main-img-frame img {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
     height: auto;
     border-radius: 14px;
+    margin: 0 auto;
+  }
+
+  .thumb-row {
+    justify-content: center;
   }
 
   .single-details {
@@ -506,7 +578,10 @@ if (data.sizes?.length) {
 
   .desc {
     text-align: left;
-    padding: 0 10px;     `}</style>
+    padding: 0 10px;
+  }
+}
+      `}</style>
       <TrendingProducts />
       <ReviewSection />
       <Footer/>
